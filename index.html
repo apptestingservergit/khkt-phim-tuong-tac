@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <link rel="icon" href="data:,">
+  <title>Phim tương tác</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <header class="site-header"><nav class="wrap"><a class="brand" href="./">Phim tương tác</a><a href="./admin.html">Quản lý</a></nav></header>
+  <main class="wrap viewer">
+    <h1>Xem phim và chọn cách xử lý</h1>
+    <section class="panel" id="setup" aria-label="Chọn tập và khối lớp">
+      <form id="start-form" class="setup">
+        <label>Tập phim<select id="episode" required></select></label>
+        <label>Khối lớp<select id="grade" required>
+          <option value="">Chọn khối</option>
+          <option value="8">Lớp 8</option><option value="9">Lớp 9</option>
+          <option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option>
+        </select></label>
+        <button id="start" type="submit">Bắt đầu xem</button>
+      </form>
+      <p id="catalog-status" class="status" role="status"></p>
+    </section>
+    <section class="panel player" id="player" hidden aria-labelledby="episode-title">
+      <h2 id="episode-title"></h2>
+      <div class="screen">
+        <video id="film" preload="metadata" playsinline disablepictureinpicture disableremoteplayback aria-label="Video tương tác"></video>
+        <section id="mid" class="decision" hidden aria-labelledby="mid-title">
+          <h3 id="mid-title">Bạn sẽ làm gì?</h3>
+          <p>Thời gian cân nhắc <span id="timer">0</span> giây</p>
+          <div class="choices">
+            <button type="button" class="secondary" data-mid="A">A · Im lặng cho qua</button>
+            <button type="button" data-mid="B">B · Báo giáo viên / tìm người giúp đỡ</button>
+          </div>
+        </section>
+      </div>
+      <div id="controls" class="controls"><button class="secondary" id="toggle" type="button">Phát</button><span id="clock" aria-label="Thời gian video">0:00</span></div>
+      <form id="final-form" class="final" hidden>
+        <fieldset>
+          <legend>Sau khi xem, bạn sẽ làm gì?</legend>
+          <label class="option"><input type="radio" name="final" value="A" required> A · Vẫn im lặng cho qua</label>
+          <label class="option"><input type="radio" name="final" value="B" required> B · Báo giáo viên / tìm người giúp đỡ</label>
+        </fieldset>
+        <fieldset id="reasons" hidden disabled><legend>Vì sao bạn chọn im lặng?</legend></fieldset>
+        <button id="submit" type="submit">Gửi kết quả</button>
+      </form>
+    </section>
+    <p id="status" class="status" role="status"></p>
+    <section id="done" class="panel" hidden>
+      <h2 tabindex="-1">Đã ghi nhận câu trả lời</h2>
+      <button id="again" type="button">Xem thêm</button>
+    </section>
+  </main>
+</body>
+</html>

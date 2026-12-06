@@ -1,0 +1,20 @@
+# Bản dựng, công cụ cục bộ và dữ liệu kiểm thử không đưa lên GitHub.
+/dist/
+/production/
+/test_screenshots*/
+__pycache__/
+*.py[cod]
+*.docx
+*.pdf
+*.csv
+/BAO-CAO-*.md
+.env
+.env.*
+!.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Chỉ đóng gói hai phim đang dùng trong ứng dụng.
+/videos/*
+!/videos/tap1.mp4
+!/videos/tap2.mp4

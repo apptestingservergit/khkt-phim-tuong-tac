@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function anonymousUser() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function hasAdminGrant() {
+      let grant = get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+      return grant.get('active', true) == true
+        && request.time.toMillis() < grant.get('expiresAtMs', 253402300799999);
+    }
+
+    function admin() {
+      return signedIn() && !anonymousUser() && hasAdminGrant();
+    }
+
+    function ownsResponse(id) {
+      return anonymousUser()
+        && id.matches(request.auth.uid + '_HS_[a-f0-9-]{36}');
+    }
+
+    function validResponse(id) {
+      let row = request.resource.data;
+      return row.keys().hasOnly(['session_id', 'video_id', 'grade', 'mid_choice', 'hesitation_seconds', 'final_choice', 'silent_reason', 'timestamp'])
+        && row.keys().hasAll(['session_id', 'video_id', 'grade', 'mid_choice', 'hesitation_seconds', 'final_choice', 'timestamp'])
+        && id == request.auth.uid + '_' + row.session_id
+        && row.video_id is string && row.video_id.matches('[a-z0-9-]{1,64}')
+        && row.grade is int && row.grade >= 8 && row.grade <= 12
+        && row.mid_choice in ['A', 'B']
+        && row.hesitation_seconds is number && row.hesitation_seconds >= 0
+        && row.timestamp == request.time
+        && (
+          (row.final_choice == 'A' && row.silent_reason in ['retaliation', 'trouble', 'distrust', 'other'])
+          || (row.final_choice == 'B' && !row.keys().hasAny(['silent_reason']))
+        );
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid && !anonymousUser();
+    }
+
+    match /responses/{responseId} {
+      allow get: if admin() || ownsResponse(responseId);
+      allow list: if admin();
+      allow create: if ownsResponse(responseId) && validResponse(responseId);
+    }
+
+    function validEpisode() {
+      let entry = request.resource.data;
+      let fields = ['title', 'pauseTime', 'branchBStartTime', 'duration', 'src', 'size', 'partCount'];
+      return entry.keys().hasAll(fields) && entry.keys().hasOnly(fields)
+        && entry.title is string && entry.title.size() >= 1 && entry.title.size() <= 100
+        && entry.pauseTime is number && entry.pauseTime > 0
+        && entry.branchBStartTime is number && entry.branchBStartTime > entry.pauseTime
+        && entry.duration is number && entry.duration > entry.branchBStartTime
+        && entry.src is string && entry.src.size() <= 2048
+        && entry.size is int && entry.partCount is int
+        && (
+          (entry.size == 0 && entry.partCount == 0 && entry.src.matches('https://.+|[.]/videos/[a-zA-Z0-9_-]+[.]mp4'))
+          || (entry.src == '' && entry.partCount >= 1 && entry.partCount <= 12
+            && entry.size > (entry.partCount - 1) * 524288 && entry.size <= entry.partCount * 524288)
+        );
+    }
+
+    match /episodes/{episodeId} {
+      // Tập đã công bố dành cho mọi người xem. Phản hồi vẫn thuộc collection riêng.
+      allow read: if true;
+      allow create, update: if admin() && episodeId.matches('video-[a-f0-9-]{36}') && validEpisode();
+
+      match /parts/{partId} {
+        allow read: if exists(/databases/$(database)/documents/episodes/$(episodeId));
+        allow create, update: if admin() && partId.matches('0[0-9]|1[01]')
+          && existsAfter(/databases/$(database)/documents/episodes/$(episodeId))
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() > 0
+          && request.resource.data.data.size() <= 524288;
+      }
+    }
+  }
+}

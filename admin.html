@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <link rel="icon" href="data:,">
+  <title>Quản lý phản hồi · Phim tương tác</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <header class="site-header"><nav class="wrap"><a class="brand" href="./">Phim tương tác</a><a href="./">Trang xem phim</a></nav></header>
+  <main class="wrap">
+    <h1>Quản lý phản hồi</h1>
+    <form id="login" class="panel login" hidden>
+      <label id="email-field" hidden>Email quản trị<input id="email" type="email" autocomplete="username"></label>
+      <label><span id="credential-label">Mã PIN bản thử</span><input id="credential" type="password" autocomplete="current-password" required></label>
+      <button id="login-button" type="submit">Đăng nhập</button>
+    </form>
+    <p id="admin-status" class="status" role="status"></p>
+    <div id="dashboard" hidden>
+      <section class="panel publish" aria-labelledby="publish-title">
+        <h2 id="publish-title">Đăng tập phim</h2>
+        <form id="publish-form">
+          <label>Tên tập phim<input name="title" required maxlength="100"></label>
+          <label>Nguồn video
+            <select id="video-source" name="source">
+              <option value="file">Tải tệp MP4</option>
+              <option value="link">Dùng link MP4</option>
+            </select>
+          </label>
+          <label id="file-field">Tệp MP4<input name="video" type="file" accept=".mp4,video/mp4" required>
+            <small>Tối đa 6 MiB. Dùng link MP4 cho video lớn hơn.</small>
+          </label>
+          <label id="link-field" hidden>Link MP4<input name="url" type="text" placeholder="./videos/tap1.mp4" disabled></label>
+          <div class="publish-times">
+            <label>Dừng hỏi (giây)<input name="pause" type="number" value="15" min="0.01" step="0.01" required></label>
+            <label>Bắt đầu cảnh B (giây)<input name="branch" type="number" value="30" min="0.01" step="0.01" required></label>
+          </div>
+          <button id="publish-button" type="submit">Đăng video</button>
+        </form>
+        <p id="publish-status" class="status" role="status"></p>
+        <ul id="published-videos" aria-label="Các tập đã đăng" hidden></ul>
+      </section>
+      <div class="toolbar">
+        <label>Video<select id="filter"><option value="">Tất cả video</option></select></label>
+        <div class="actions"><button id="csv" type="button" disabled>Xuất tất cả CSV</button><button class="secondary" id="logout" type="button">Thoát</button></div>
+      </div>
+      <div class="metrics">
+        <section class="panel"><h2>Lượt hoàn thành</h2><strong id="total">0</strong></section>
+        <section class="panel"><h2>Giữa phim</h2><strong id="mid-rate">—</strong></section>
+        <section class="panel"><h2>Cuối phim</h2><strong id="final-rate">—</strong></section>
+        <section class="panel"><h2>Chuyển từ A sang B</h2><strong id="switch-rate">—</strong><small id="switch-detail"></small></section>
+      </div>
+      <div class="charts">
+        <section class="panel"><h2>Lựa chọn giữa và cuối phim</h2><div class="chart"><canvas id="choice-chart" role="img" aria-label="Biểu đồ lựa chọn A và B"></canvas></div></section>
+        <section class="panel"><h2>Lý do chọn im lặng cuối phim</h2><div class="chart"><canvas id="reason-chart" role="img" aria-label="Biểu đồ lý do im lặng"></canvas></div><p id="reason-summary"></p></section>
+      </div>
+      <section class="panel records">
+        <h2>Từng lượt phản hồi</h2>
+        <div class="table-scroll" tabindex="0" aria-label="Bảng phản hồi có thể cuộn ngang">
+          <table>
+            <thead><tr><th>Mã lượt</th><th>Tập phim</th><th>Khối</th><th>Chọn giữa</th><th>Cân nhắc</th><th>Chọn cuối</th><th>Lý do im lặng</th><th>Thời điểm</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
